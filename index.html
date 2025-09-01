@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Sistem Periodik Unsur</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .game-content {
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .periodic-table-section {
+            flex: 2;
+        }
+
+        .control-panel {
+            flex: 1;
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            height: fit-content;
+        }
+
+        .periodic-table {
+            display: grid;
+            grid-template-columns: repeat(18, 44px);
+            gap: 2px;
+            margin-top: 2px;
+            background: #e9ecef;
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        .element {
+            aspect-ratio: 1;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-size: 0.7em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #fff;
+        }
+
+        .element.revealed {
+            background: linear-gradient(135deg, #56CCF2 0%, #2F80ED 100%);
+            color: white;
+            border-color: #2F80ED;
+            transform: scale(1.05);
+        }
+
+        .element.hidden {
+            background: #6c757d;
+            color: #fff;
+        }
+
+        .element:hover {
+            transform: scale(1.1);
+            z-index: 10;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .atomic-number {
+            font-size: 0.8em;
+            margin-bottom: 2px;
+        }
+
+        .symbol {
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        .name {
+            font-size: 0.6em;
+            margin-top: 2px;
+        }
+
+        .labels {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: #495057;
+        }
+
+        .period-labels {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+            margin-right: 10px;
+            padding-top: 15px;
+        }
+
+        .period-label {
+            height: calc((100% - 18px) / 7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #495057;
+            background: #ffffff;
+            border-radius: 3px;
+        }
+
+        .group-labels {
+            display: grid;
+            grid-template-columns: repeat(18, 1fr);
+            gap: 10px;
+            margin-bottom: 4px;
+            padding-left: 30px;
+        }
+
+        .group-label {
+            text-align: center;
+            font-weight: bold;
+            color: #495057;
+            background: #f8f9fa;
+            padding: 5px 2px;
+            border-radius: 3px;
+            font-size: 0.8em;
+        }
+
+        .table-container {
+            display: flex;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #495057;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a52 100%);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        .message {
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 15px;
+            font-weight: bold;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .progress {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            transition: width 0.3s ease;
+            border-radius: 10px;
+        }
+
+        @media (max-width: 1200px) {
+            .game-content {
+                flex-direction: column;
+            }
+            
+            .element {
+                font-size: 0.6em;
+            }
+            
+            .periodic-table {
+                gap: 1px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .element {
+                font-size: 0.5em;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧪 Sistem Periodik Unsur 🧪</h1>
+            <p>Buka semua unsur dengan memasukkan nama, golongan, dan periode yang benar!</p>
+        </div>
+        
+        <div class="game-content">
+            <div class="periodic-table-section">
+                <div class="labels">
+                    <span>⬇️ <strong>GOLONGAN</strong></span>
+                    <span><strong>PERIODE</strong> ➡️</span>
+                </div>
+                
+                <div class="group-labels" id="groupLabels"></div>
+                
+                <div class="table-container">
+                    <div class="period-labels" id="periodLabels"></div>
+                    <div class="periodic-table" id="periodicTable"></div>
+                </div>
+            </div>
+            
+            <div class="control-panel">
+                <h3 style="margin-bottom: 20px; color: #495057;">🎯 Input Data Unsur</h3>
+                
+                <div class="input-group">
+                    <label for="elementName">Nama Unsur:</label>
+                    <input type="text" id="elementName" placeholder="Contoh: Natrium">
+                </div>
+                
+                <div class="input-group">
+                    <label for="elementGroup">Golongan:</label>
+                    <select id="elementGroup">
+                        <option value="">Pilih Golongan</option>
+                        <option value="IA">IA</option>
+                        <option value="IIA">IIA</option>
+                        <option value="IIIB">IIIB</option>
+                        <option value="IVB">IVB</option>
+                        <option value="VB">VB</option>
+                        <option value="VIB">VIB</option>
+                        <option value="VIIB">VIIB</option>
+                        <option value="VIIIB">VIIIB</option>
+                        <option value="IB">IB</option>
+                        <option value="IIB">IIB</option>
+                        <option value="IIIA">IIIA</option>
+                        <option value="IVA">IVA</option>
+                        <option value="VA">VA</option>
+                        <option value="VIA">VIA</option>
+                        <option value="VIIA">VIIA</option>
+                        <option value="VIIIA">VIIIA</option>
+                    </select>
+                </div>
+                
+                <div class="input-group">
+                    <label for="elementPeriod">Periode:</label>
+                    <select id="elementPeriod">
+                        <option value="">Pilih Periode</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                        <option value="7">7</option>
+                    </select>
+                </div>
+                
+                <button class="btn btn-primary" onclick="checkAnswer()">✅ Cek Jawaban</button>
+                <button class="btn btn-secondary" onclick="restartGame()">🔄 Restart Game</button>
+                
+                <div id="message"></div>
+                
+                <div class="progress">
+                    <h4>Progress Permainan</h4>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                    </div>
+                    <p><span id="revealedCount">0</span> / <span id="totalCount">118</span> unsur terbuka</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data unsur-unsur dalam tabel periodik
+        const elements = [
+            {atomic: 1, symbol: 'H', name: 'Hidrogen', period: 1, group: 'IA', position: {row: 1, col: 1}},
+            {atomic: 2, symbol: 'He', name: 'Helium', period: 1, group: 'VIIIA', position: {row: 1, col: 18}},
+            {atomic: 3, symbol: 'Li', name: 'Litium', period: 2, group: 'IA', position: {row: 2, col: 1}},
+            {atomic: 4, symbol: 'Be', name: 'Berilium', period: 2, group: 'IIA', position: {row: 2, col: 2}},
+            {atomic: 5, symbol: 'B', name: 'Boron', period: 2, group: 'IIIA', position: {row: 2, col: 13}},
+            {atomic: 6, symbol: 'C', name: 'Karbon', period: 2, group: 'IVA', position: {row: 2, col: 14}},
+            {atomic: 7, symbol: 'N', name: 'Nitrogen', period: 2, group: 'VA', position: {row: 2, col: 15}},
+            {atomic: 8, symbol: 'O', name: 'Oksigen', period: 2, group: 'VIA', position: {row: 2, col: 16}},
+            {atomic: 9, symbol: 'F', name: 'Fluor', period: 2, group: 'VIIA', position: {row: 2, col: 17}},
+            {atomic: 10, symbol: 'Ne', name: 'Neon', period: 2, group: 'VIIIA', position: {row: 2, col: 18}},
+            {atomic: 11, symbol: 'Na', name: 'Natrium', period: 3, group: 'IA', position: {row: 3, col: 1}},
+            {atomic: 12, symbol: 'Mg', name: 'Magnesium', period: 3, group: 'IIA', position: {row: 3, col: 2}},
+            {atomic: 13, symbol: 'Al', name: 'Aluminium', period: 3, group: 'IIIA', position: {row: 3, col: 13}},
+            {atomic: 14, symbol: 'Si', name: 'Silikon', period: 3, group: 'IVA', position: {row: 3, col: 14}},
+            {atomic: 15, symbol: 'P', name: 'Fosfor', period: 3, group: 'VA', position: {row: 3, col: 15}},
+            {atomic: 16, symbol: 'S', name: 'Sulfur', period: 3, group: 'VIA', position: {row: 3, col: 16}},
+            {atomic: 17, symbol: 'Cl', name: 'Klor', period: 3, group: 'VIIA', position: {row: 3, col: 17}},
+            {atomic: 18, symbol: 'Ar', name: 'Argon', period: 3, group: 'VIIIA', position: {row: 3, col: 18}},
+            // Periode 4
+            {atomic: 19, symbol: 'K', name: 'Kalium', period: 4, group: 'IA', position: {row: 4, col: 1}},
+            {atomic: 20, symbol: 'Ca', name: 'Kalsium', period: 4, group: 'IIA', position: {row: 4, col: 2}},
+            {atomic: 21, symbol: 'Sc', name: 'Skandium', period: 4, group: 'IIIB', position: {row: 4, col: 3}},
+            {atomic: 22, symbol: 'Ti', name: 'Titanium', period: 4, group: 'IVB', position: {row: 4, col: 4}},
+            {atomic: 23, symbol: 'V', name: 'Vanadium', period: 4, group: 'VB', position: {row: 4, col: 5}},
+            {atomic: 24, symbol: 'Cr', name: 'Kromium', period: 4, group: 'VIB', position: {row: 4, col: 6}},
+            {atomic: 25, symbol: 'Mn', name: 'Mangan', period: 4, group: 'VIIB', position: {row: 4, col: 7}},
+            {atomic: 26, symbol: 'Fe', name: 'Besi', period: 4, group: 'VIIIB', position: {row: 4, col: 8}},
+            {atomic: 27, symbol: 'Co', name: 'Kobalt', period: 4, group: 'VIIIB', position: {row: 4, col: 9}},
+            {atomic: 28, symbol: 'Ni', name: 'Nikel', period: 4, group: 'VIIIB', position: {row: 4, col: 10}},
+            {atomic: 29, symbol: 'Cu', name: 'Tembaga', period: 4, group: 'IB', position: {row: 4, col: 11}},
+            {atomic: 30, symbol: 'Zn', name: 'Seng', period: 4, group: 'IIB', position: {row: 4, col: 12}},
+            {atomic: 31, symbol: 'Ga', name: 'Galium', period: 4, group: 'IIIA', position: {row: 4, col: 13}},
+            {atomic: 32, symbol: 'Ge', name: 'Germanium', period: 4, group: 'IVA', position: {row: 4, col: 14}},
+            {atomic: 33, symbol: 'As', name: 'Arsen', period: 4, group: 'VA', position: {row: 4, col: 15}},
+            {atomic: 34, symbol: 'Se', name: 'Selenium', period: 4, group: 'VIA', position: {row: 4, col: 16}},
+            {atomic: 35, symbol: 'Br', name: 'Bromin', period: 4, group: 'VIIA', position: {row: 4, col: 17}},
+            {atomic: 36, symbol: 'Kr', name: 'Kripton', period: 4, group: 'VIIIA', position: {row: 4, col: 18}},
+            // Periode 5 (sampel)
+            {atomic: 37, symbol: 'Rb', name: 'Rubidium', period: 5, group: 'IA', position: {row: 5, col: 1}},
+            {atomic: 38, symbol: 'Sr', name: 'Strontium', period: 5, group: 'IIA', position: {row: 5, col: 2}},
+            {atomic: 39, symbol: 'Y', name: 'Itrium', period: 5, group: 'IIIB', position: {row: 5, col: 3}},
+            {atomic: 40, symbol: 'Zr', name: 'Zirkonium', period: 5, group: 'IVB', position: {row: 5, col: 4}},
+            {atomic: 41, symbol: 'Nb', name: 'Niobium', period: 5, group: 'VB', position: {row: 5, col: 5}},
+            {atomic: 42, symbol: 'Mo', name: 'Molibdenum', period: 5, group: 'VIB', position: {row: 5, col: 6}},
+            {atomic: 43, symbol: 'Tc', name: 'Teknesium', period: 5, group: 'VIIB', position: {row: 5, col: 7}},
+            {atomic: 44, symbol: 'Ru', name: 'Rutenium', period: 5, group: 'VIIIB', position: {row: 5, col: 8}},
+            {atomic: 45, symbol: 'Rh', name: 'Rodium', period: 5, group: 'VIIIB', position: {row: 5, col: 9}},
+            {atomic: 46, symbol: 'Pd', name: 'Paladium', period: 5, group: 'VIIIB', position: {row: 5, col: 10}},
+            {atomic: 47, symbol: 'Ag', name: 'Perak', period: 5, group: 'IB', position: {row: 5, col: 11}},
+            {atomic: 48, symbol: 'Cd', name: 'Kadmium', period: 5, group: 'IIB', position: {row: 5, col: 12}},
+            {atomic: 49, symbol: 'In', name: 'Indium', period: 5, group: 'IIIA', position: {row: 5, col: 13}},
+            {atomic: 50, symbol: 'Sn', name: 'Timah', period: 5, group: 'IVA', position: {row: 5, col: 14}},
+            {atomic: 51, symbol: 'Sb', name: 'Antimon', period: 5, group: 'VA', position: {row: 5, col: 15}},
+            {atomic: 52, symbol: 'Te', name: 'Telurium', period: 5, group: 'VIA', position: {row: 5, col: 16}},
+            {atomic: 53, symbol: 'I', name: 'Iodin', period: 5, group: 'VIIA', position: {row: 5, col: 17}},
+            {atomic: 54, symbol: 'Xe', name: 'Xenon', period: 5, group: 'VIIIA', position: {row: 5, col: 18}},
+            // Periode 6 (sampel)
+            {atomic: 55, symbol: 'Cs', name: 'Sesium', period: 6, group: 'IA', position: {row: 6, col: 1}},
+            {atomic: 56, symbol: 'Ba', name: 'Barium', period: 6, group: 'IIA', position: {row: 6, col: 2}},
+            {atomic: 57, symbol: 'La', name: 'Lantanum', period: 6, group: 'IIIB', position: {row: 6, col: 3}},
+            {atomic: 72, symbol: 'Hf', name: 'Hafnium', period: 6, group: 'IVB', position: {row: 6, col: 4}},
+            {atomic: 73, symbol: 'Ta', name: 'Tantalum', period: 6, group: 'VB', position: {row: 6, col: 5}},
+            {atomic: 74, symbol: 'W', name: 'Tungsten', period: 6, group: 'VIB', position: {row: 6, col: 6}},
+            {atomic: 75, symbol: 'Re', name: 'Renium', period: 6, group: 'VIIB', position: {row: 6, col: 7}},
+            {atomic: 76, symbol: 'Os', name: 'Osmium', period: 6, group: 'VIIIB', position: {row: 6, col: 8}},
+            {atomic: 77, symbol: 'Ir', name: 'Iridium', period: 6, group: 'VIIIB', position: {row: 6, col: 9}},
+            {atomic: 78, symbol: 'Pt', name: 'Platina', period: 6, group: 'VIIIB', position: {row: 6, col: 10}},
+            {atomic: 79, symbol: 'Au', name: 'Emas', period: 6, group: 'IB', position: {row: 6, col: 11}},
+            {atomic: 80, symbol: 'Hg', name: 'Raksa', period: 6, group: 'IIB', position: {row: 6, col: 12}},
+            {atomic: 81, symbol: 'Tl', name: 'Talium', period: 6, group: 'IIIA', position: {row: 6, col: 13}},
+            {atomic: 82, symbol: 'Pb', name: 'Timbal', period: 6, group: 'IVA', position: {row: 6, col: 14}},
+            {atomic: 83, symbol: 'Bi', name: 'Bismut', period: 6, group: 'VA', position: {row: 6, col: 15}},
+            {atomic: 84, symbol: 'Po', name: 'Polonium', period: 6, group: 'VIA', position: {row: 6, col: 16}},
+            {atomic: 85, symbol: 'At', name: 'Astatin', period: 6, group: 'VIIA', position: {row: 6, col: 17}},
+            {atomic: 86, symbol: 'Rn', name: 'Radon', period: 6, group: 'VIIIA', position: {row: 6, col: 18}},
+            // Periode 7 (sampel)
+            {atomic: 87, symbol: 'Fr', name: 'Fransium', period: 7, group: 'IA', position: {row: 7, col: 1}},
+            {atomic: 88, symbol: 'Ra', name: 'Radium', period: 7, group: 'IIA', position: {row: 7, col: 2}},
+            {atomic: 89, symbol: 'Ac', name: 'Aktinium', period: 7, group: 'IIIB', position: {row: 7, col: 3}},
+            {atomic: 104, symbol: 'Rf', name: 'Ruterfordium', period: 7, group: 'IVB', position: {row: 7, col: 4}},
+            {atomic: 105, symbol: 'Db', name: 'Dubnium', period: 7, group: 'VB', position: {row: 7, col: 5}},
+            {atomic: 106, symbol: 'Sg', name: 'Seaborgium', period: 7, group: 'VIB', position: {row: 7, col: 6}},
+            {atomic: 107, symbol: 'Bh', name: 'Bohrium', period: 7, group: 'VIIB', position: {row: 7, col: 7}},
+            {atomic: 108, symbol: 'Hs', name: 'Hassium', period: 7, group: 'VIIIB', position: {row: 7, col: 8}},
+            {atomic: 109, symbol: 'Mt', name: 'Meitnerium', period: 7, group: 'VIIIB', position: {row: 7, col: 9}},
+            {atomic: 110, symbol: 'Ds', name: 'Darmstadtium', period: 7, group: 'VIIIB', position: {row: 7, col: 10}},
+            {atomic: 111, symbol: 'Rg', name: 'Roentgenium', period: 7, group: 'IB', position: {row: 7, col: 11}},
+            {atomic: 112, symbol: 'Cn', name: 'Kopernisium', period: 7, group: 'IIB', position: {row: 7, col: 12}},
+            {atomic: 113, symbol: 'Nh', name: 'Nihonium', period: 7, group: 'IIIA', position: {row: 7, col: 13}},
+            {atomic: 114, symbol: 'Fl', name: 'Flerovium', period: 7, group: 'IVA', position: {row: 7, col: 14}},
+            {atomic: 115, symbol: 'Mc', name: 'Moskovium', period: 7, group: 'VA', position: {row: 7, col: 15}},
+            {atomic: 116, symbol: 'Lv', name: 'Livermorium', period: 7, group: 'VIA', position: {row: 7, col: 16}},
+            {atomic: 117, symbol: 'Ts', name: 'Tennessine', period: 7, group: 'VIIA', position: {row: 7, col: 17}},
+            {atomic: 118, symbol: 'Og', name: 'Oganesson', period: 7, group: 'VIIIA', position: {row: 7, col: 18}}
+        ];
+
+        let revealedElements = new Set();
+
+        function initializeGame() {
+            createGroupLabels();
+            createPeriodLabels();
+            createPeriodicTable();
+            updateProgress();
+        }
+
+        function createGroupLabels() {
+            const groupLabels = document.getElementById('groupLabels');
+            const groups = ['IA', 'IIA', 'IIIB', 'IVB', 'VB', 'VIB', 'VIIB', 'VIIIB', 'VIIIB', 'VIIIB', 'IB', 'IIB', 'IIIA', 'IVA', 'VA', 'VIA', 'VIIA', 'VIIIA'];
+            
+            groups.forEach(group => {
+                const label = document.createElement('div');
+                label.className = 'group-label';
+                label.textContent = group;
+                groupLabels.appendChild(label);
+            });
+        }
+
+        function createPeriodLabels() {
+            const periodLabels = document.getElementById('periodLabels');
+            
+            for (let i = 1; i <= 7; i++) {
+                const label = document.createElement('div');
+                label.className = 'period-label';
+                label.textContent = i;
+                periodLabels.appendChild(label);
+            }
+        }
+
+        function createPeriodicTable() {
+            const table = document.getElementById('periodicTable');
+            table.innerHTML = '';
+            
+            // Create grid dengan 7 rows x 18 columns
+            for (let row = 1; row <= 7; row++) {
+                for (let col = 1; col <= 18; col++) {
+                    const element = elements.find(el => 
+                        el.position.row === row && el.position.col === col
+                    );
+                    
+                    const cell = document.createElement('div');
+                    cell.className = 'element';
+                    
+                    if (element) {
+                        cell.id = `element-${element.atomic}`;
+                        cell.dataset.atomic = element.atomic;
+                        
+                        if (revealedElements.has(element.atomic)) {
+                            cell.className += ' revealed';
+                            cell.innerHTML = `
+                                <div class="atomic-number">${element.atomic}</div>
+                                <div class="symbol">${element.symbol}</div>
+                                <div class="name">${element.name}</div>
+                            `;
+                        } else {
+                            cell.className += ' hidden';
+                            cell.innerHTML = `
+                                <div class="symbol">?</div>
+                                <div class="name">???</div>
+                            `;
+                        }
+                        
+                        cell.addEventListener('click', () => {
+                            if (!revealedElements.has(element.atomic)) {
+                                showElementInfo(element);
+                            }
+                        });
+                    }
+                    
+                    table.appendChild(cell);
+                }
+            }
+        }
+
+        function showElementInfo(element) {
+            document.getElementById('elementName').value = '';
+            document.getElementById('elementGroup').value = '';
+            document.getElementById('elementPeriod').value = '';
+            
+            showMessage(`Klik pada unsur nomor atom ${element.atomic}. Masukkan data yang benar untuk membuka unsur ini!`, 'info');
+        }
+
+        function checkAnswer() {
+            const inputName = document.getElementById('elementName').value.trim().toLowerCase();
+            const inputGroup = document.getElementById('elementGroup').value;
+            const inputPeriod = document.getElementById('elementPeriod').value;
+            
+            if (!inputName || !inputGroup || !inputPeriod) {
+                showMessage('Harap lengkapi semua field!', 'error');
+                return;
+            }
+            
+            // Cari unsur berdasarkan nama
+            const element = elements.find(el => 
+                el.name.toLowerCase() === inputName ||
+                el.name.toLowerCase().includes(inputName) ||
+                inputName.includes(el.name.toLowerCase())
+            );
+            
+            if (!element) {
+                showMessage('Nama unsur tidak ditemukan. Periksa ejaan nama unsur!', 'error');
+                return;
+            }
+            
+            // Cek apakah sudah terbuka
+            if (revealedElements.has(element.atomic)) {
+                showMessage(`Unsur ${element.name} sudah terbuka!`, 'error');
+                return;
+            }
+            
+            // Cek jawaban
+            if (element.group === inputGroup && element.period.toString() === inputPeriod) {
+                revealedElements.add(element.atomic);
+                showMessage(`Benar! Unsur ${element.name} berhasil dibuka! 🎉`, 'success');
+                
+                // Update tampilan tabel
+                createPeriodicTable();
+                updateProgress();
+                
+                // Clear form
+                document.getElementById('elementName').value = '';
+                document.getElementById('elementGroup').value = '';
+                document.getElementById('elementPeriod').value = '';
+                
+                // Cek apakah game selesai
+                if (revealedElements.size === elements.length) {
+                    setTimeout(() => {
+                        showMessage(`🎊 Selamat! Anda telah berhasil membuka semua ${elements.length} unsur! 🎊`, 'success');
+                    }, 1000);
+                }
+            } else {
+                showMessage(`Data yang diinput salah!`, 'error');
+            }
+        }
+
+        function showMessage(text, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = text;
+            messageDiv.className = `message ${type}`;
+            
+            // Hapus pesan setelah 5 detik
+            setTimeout(() => {
+                messageDiv.textContent = '';
+                messageDiv.className = 'message';
+            }, 5000);
+        }
+
+        function updateProgress() {
+            const revealedCount = revealedElements.size;
+            const totalCount = elements.length;
+            const percentage = (revealedCount / totalCount) * 100;
+            
+            document.getElementById('revealedCount').textContent = revealedCount;
+            document.getElementById('totalCount').textContent = totalCount;
+            document.getElementById('progressFill').style.width = percentage + '%';
+        }
+
+        function restartGame() {
+            if (confirm('Apakah Anda yakin ingin memulai ulang permainan?')) {
+                revealedElements.clear();
+                createPeriodicTable();
+                updateProgress();
+                
+                // Clear form
+                document.getElementById('elementName').value = '';
+                document.getElementById('elementGroup').selectedIndex = 0;
+                document.getElementById('elementPeriod').selectedIndex = 0;
+                
+                // Clear message
+                document.getElementById('message').textContent = '';
+                document.getElementById('message').className = 'message';
+                
+                showMessage('Permainan telah dimulai ulang! 🔄', 'success');
+            }
+        }
+
+        // Event listeners
+        document.getElementById('elementName').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkAnswer();
+            }
+        });
+
+        document.getElementById('elementGroup').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkAnswer();
+            }
+        });
+
+        document.getElementById('elementPeriod').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkAnswer();
+            }
+        });
+
+        // Initialize game saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeGame();
+            showMessage('🎮 Selamat datang! Mulai dengan memasukkan nama, golongan, dan periode unsur yang ingin Anda buka.', 'success');
+        });
+    </script>
+</body>
+</html>
